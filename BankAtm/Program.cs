@@ -26,6 +26,10 @@ if (isAuthenticated)
     decimal balance = 15000m;
     decimal totalWithdrawn = 0m;
     decimal totalDeposited = 0m;
+    decimal dailyWithdrawn = 0m;
+    decimal dailyLimit = 10000m;
+    int notes200 = 20;
+    int notes100 = 30;
     bool isRunning = true;
 
     while (isRunning)
@@ -43,7 +47,75 @@ if (isAuthenticated)
         }
         else if (choice == "2")
         {
-            Console.WriteLine("Withdraw Cash is not available yet.");
+            // ========== Cash Withdrawal ==========
+
+            Console.Write("Amount to withdraw: ");
+            string amountText = Console.ReadLine();
+            decimal amount;
+            bool isAmountValid = decimal.TryParse(amountText, out amount);
+
+            if (!isAmountValid)
+            {
+                Console.WriteLine("Invalid amount.");
+            }
+            else if (amount < 100m)
+            {
+                Console.WriteLine("Withdrawal amount must be at least 100 EGP.");
+            }
+            else if (amount > 5000m)
+            {
+                Console.WriteLine("Withdrawal amount cannot exceed 5,000 EGP.");
+            }
+            else if (amount % 100m != 0m)
+            {
+                Console.WriteLine("Amount must be a multiple of 100 EGP.");
+            }
+            else if (amount > balance)
+            {
+                Console.WriteLine("Not enough balance.");
+            }
+            else if (amount > dailyLimit - dailyWithdrawn)
+            {
+                Console.WriteLine($"Daily limit exceeded. You can withdraw up to {dailyLimit - dailyWithdrawn:N2} EGP today.");
+            }
+            else
+            {
+                int amountInt = (int)amount;
+                int used200 = amountInt / 200;
+                if (used200 > notes200)
+                {
+                    used200 = notes200;
+                }
+                int remaining = amountInt - used200 * 200;
+                int used100 = remaining / 100;
+
+                if (used100 > notes100)
+                {
+                    decimal cashInAtm = notes200 * 200m + notes100 * 100m;
+                    Console.WriteLine($"The ATM has only {cashInAtm:N2} EGP left.");
+                }
+                else
+                {
+                    notes200 -= used200;
+                    notes100 -= used100;
+                    balance -= amount;
+                    dailyWithdrawn += amount;
+                    totalWithdrawn += amount;
+
+                    if (used200 > 0 && used100 > 0)
+                    {
+                        Console.WriteLine($"Take: {used200} x 200, {used100} x 100");
+                    }
+                    else if (used200 > 0)
+                    {
+                        Console.WriteLine($"Take: {used200} x 200");
+                    }
+                    else
+                    {
+                        Console.WriteLine($"Take: {used100} x 100");
+                    }
+                }
+            }
         }
         else if (choice == "3")
         {
