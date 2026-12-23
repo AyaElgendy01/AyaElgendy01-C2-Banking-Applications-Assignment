@@ -214,6 +214,68 @@ decimal totalMonthlyDebtAfter = existingMonthlyDebt + reducingInstallment;
 decimal updatedDebtToIncomeRatio = totalMonthlyDebtAfter / monthlyNetIncome * 100m;
 decimal remainingMonthlyIncome = monthlyNetIncome - monthlyLivingExpenses - totalMonthlyDebtAfter;
 
+// ========== Eligibility and Risk ==========
+
+string riskLevel;
+if (updatedDebtToIncomeRatio <= 20m)
+{
+    riskLevel = "Low Risk";
+}
+else if (updatedDebtToIncomeRatio <= 30m)
+{
+    riskLevel = "Medium Risk";
+}
+else if (updatedDebtToIncomeRatio <= 40m)
+{
+    riskLevel = "High Risk";
+}
+else
+{
+    riskLevel = "Unacceptable Risk";
+}
+
+string rejectionReasons = "";
+int brokenRules = 0;
+
+if (ageInYears < 21 || ageInYears > 60)
+{
+    rejectionReasons += "- Customer age must be between 21 and 60 years.\n";
+    brokenRules++;
+}
+if (monthlyNetIncome < 5000m)
+{
+    rejectionReasons += "- Monthly net income must be at least 5,000.00 EGP.\n";
+    brokenRules++;
+}
+if (employmentInMonths < 6)
+{
+    rejectionReasons += "- Employment duration must be at least 6 completed months.\n";
+    brokenRules++;
+}
+if (durationInMonths < 6 || durationInMonths > 60)
+{
+    rejectionReasons += "- Financing duration must be between 6 and 60 months.\n";
+    brokenRules++;
+}
+if (requestedAmount > 500000m)
+{
+    rejectionReasons += "- Requested financing amount must not exceed 500,000.00 EGP.\n";
+    brokenRules++;
+}
+if (updatedDebtToIncomeRatio > 40m)
+{
+    rejectionReasons += "- Updated debt-to-income ratio must not exceed 40.00%.\n";
+    brokenRules++;
+}
+if (remainingMonthlyIncome < 2000m)
+{
+    rejectionReasons += "- Remaining monthly income must be at least 2,000.00 EGP.\n";
+    brokenRules++;
+}
+
+bool isApproved = brokenRules == 0;
+string decision = isApproved ? "APPROVED" : "REJECTED";
+
 // ========== Customer Profile ==========
 
 Console.WriteLine("===== CUSTOMER PROFILE =====");
@@ -256,3 +318,14 @@ Console.WriteLine($"  Monthly installment: {differenceInstallment:N2} EGP");
 Console.WriteLine($"  Total interest: {differenceInterest:N2} EGP");
 Console.WriteLine($"  Total repayment: {differenceRepayment:N2} EGP");
 Console.WriteLine($"Lower cost plan: {lowerCostPlan}");
+
+// ========== Risk and Eligibility ==========
+
+Console.WriteLine("===== RISK AND ELIGIBILITY =====");
+Console.WriteLine($"Risk level: {riskLevel}");
+Console.WriteLine($"Decision: {decision}");
+if (!isApproved)
+{
+    Console.WriteLine("Rejection reasons:");
+    Console.Write(rejectionReasons);
+}
