@@ -23,7 +23,8 @@ while (attemptsLeft > 0)
 
 if (isAuthenticated)
 {
-    decimal balance = 15000m;
+    decimal openingBalance = 15000m;
+    decimal balance = openingBalance;
     decimal totalWithdrawn = 0m;
     decimal totalDeposited = 0m;
     decimal dailyWithdrawn = 0m;
@@ -190,7 +191,26 @@ if (isAuthenticated)
         }
     }
 
-    Console.WriteLine("Goodbye!");
+    // ========== Session Summary ==========
+
+    Console.WriteLine("===== SESSION SUMMARY =====");
+    Console.WriteLine($"Opening balance : {openingBalance:N2} EGP");
+    Console.WriteLine($"Total withdrawn : {totalWithdrawn:N2} EGP");
+    Console.WriteLine($"Total deposited : {totalDeposited:N2} EGP");
+    Console.WriteLine($"Final balance   : {balance:N2} EGP");
+
+    if (balance > openingBalance)
+    {
+        Console.WriteLine("Balance status  : Increased");
+    }
+    else if (balance < openingBalance)
+    {
+        Console.WriteLine("Balance status  : Decreased");
+    }
+    else
+    {
+        Console.WriteLine("Balance status  : Unchanged");
+    }
 }
 else
 {
