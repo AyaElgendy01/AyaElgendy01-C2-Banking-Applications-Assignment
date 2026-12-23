@@ -146,6 +146,66 @@ if (annualInterestRate < 0m)
     return;
 }
 
+// ========== Financing Plans ==========
+
+decimal monthlyRate = annualInterestRate / 100m / 12m;
+
+decimal flatTotalInterest = decimal.Round(requestedAmount * annualInterestRate / 100m * durationInMonths / 12m, 2, MidpointRounding.AwayFromZero);
+decimal flatInstallment = decimal.Round((requestedAmount + flatTotalInterest) / durationInMonths, 2, MidpointRounding.AwayFromZero);
+decimal flatTotalRepayment = requestedAmount + flatTotalInterest;
+
+decimal reducingInstallment;
+if (monthlyRate == 0m)
+{
+    reducingInstallment = decimal.Round(requestedAmount / durationInMonths, 2, MidpointRounding.AwayFromZero);
+}
+else
+{
+    double rateDouble = (double)monthlyRate;
+    double factor = Math.Pow(1.0 + rateDouble, durationInMonths);
+    double installmentDouble = (double)requestedAmount * rateDouble * factor / (factor - 1.0);
+    reducingInstallment = decimal.Round((decimal)installmentDouble, 2, MidpointRounding.AwayFromZero);
+}
+
+decimal reducingTotalInterest = 0m;
+decimal reducingTotalRepayment = 0m;
+decimal loanOpeningBalance = requestedAmount;
+for (int month = 1; month <= durationInMonths; month++)
+{
+    decimal monthInterest = decimal.Round(loanOpeningBalance * monthlyRate, 2, MidpointRounding.AwayFromZero);
+    decimal monthPayment;
+    if (month == durationInMonths)
+    {
+        monthPayment = loanOpeningBalance + monthInterest;
+    }
+    else
+    {
+        monthPayment = reducingInstallment;
+    }
+    decimal monthPrincipal = monthPayment - monthInterest;
+    loanOpeningBalance -= monthPrincipal;
+    reducingTotalInterest += monthInterest;
+    reducingTotalRepayment += monthPayment;
+}
+
+decimal differenceInstallment = Math.Abs(flatInstallment - reducingInstallment);
+decimal differenceInterest = Math.Abs(flatTotalInterest - reducingTotalInterest);
+decimal differenceRepayment = Math.Abs(flatTotalRepayment - reducingTotalRepayment);
+
+string lowerCostPlan;
+if (reducingTotalRepayment < flatTotalRepayment)
+{
+    lowerCostPlan = "Reducing Balance";
+}
+else if (flatTotalRepayment < reducingTotalRepayment)
+{
+    lowerCostPlan = "Flat Interest";
+}
+else
+{
+    lowerCostPlan = "Both plans cost the same";
+}
+
 // ========== Customer Profile ==========
 
 Console.WriteLine("===== CUSTOMER PROFILE =====");
@@ -159,3 +219,20 @@ Console.WriteLine($"Date of birth: {dateOfBirth:dd/MM/yyyy}");
 Console.WriteLine($"Age: {ageInYears} years");
 Console.WriteLine($"Employment start date: {employmentStartDate:dd/MM/yyyy}");
 Console.WriteLine($"Employment duration: {employmentInMonths} months");
+
+// ========== Financing Plans Comparison ==========
+
+Console.WriteLine("===== FINANCING PLANS COMPARISON =====");
+Console.WriteLine("Flat Interest:");
+Console.WriteLine($"  Monthly installment: {flatInstallment:N2} EGP");
+Console.WriteLine($"  Total interest: {flatTotalInterest:N2} EGP");
+Console.WriteLine($"  Total repayment: {flatTotalRepayment:N2} EGP");
+Console.WriteLine("Reducing Balance:");
+Console.WriteLine($"  Monthly installment: {reducingInstallment:N2} EGP");
+Console.WriteLine($"  Total interest: {reducingTotalInterest:N2} EGP");
+Console.WriteLine($"  Total repayment: {reducingTotalRepayment:N2} EGP");
+Console.WriteLine("Difference:");
+Console.WriteLine($"  Monthly installment: {differenceInstallment:N2} EGP");
+Console.WriteLine($"  Total interest: {differenceInterest:N2} EGP");
+Console.WriteLine($"  Total repayment: {differenceRepayment:N2} EGP");
+Console.WriteLine($"Lower cost plan: {lowerCostPlan}");
