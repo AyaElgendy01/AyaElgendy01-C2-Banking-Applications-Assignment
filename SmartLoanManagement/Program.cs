@@ -206,6 +206,14 @@ else
     lowerCostPlan = "Both plans cost the same";
 }
 
+// ========== Financial Assessment ==========
+
+decimal disposableIncomeBefore = monthlyNetIncome - monthlyLivingExpenses - existingMonthlyDebt;
+decimal currentDebtToIncomeRatio = existingMonthlyDebt / monthlyNetIncome * 100m;
+decimal totalMonthlyDebtAfter = existingMonthlyDebt + reducingInstallment;
+decimal updatedDebtToIncomeRatio = totalMonthlyDebtAfter / monthlyNetIncome * 100m;
+decimal remainingMonthlyIncome = monthlyNetIncome - monthlyLivingExpenses - totalMonthlyDebtAfter;
+
 // ========== Customer Profile ==========
 
 Console.WriteLine("===== CUSTOMER PROFILE =====");
@@ -219,6 +227,18 @@ Console.WriteLine($"Date of birth: {dateOfBirth:dd/MM/yyyy}");
 Console.WriteLine($"Age: {ageInYears} years");
 Console.WriteLine($"Employment start date: {employmentStartDate:dd/MM/yyyy}");
 Console.WriteLine($"Employment duration: {employmentInMonths} months");
+
+// ========== Financial Position ==========
+
+Console.WriteLine("===== FINANCIAL POSITION =====");
+Console.WriteLine($"Monthly net income: {monthlyNetIncome:N2} EGP");
+Console.WriteLine($"Monthly living expenses: {monthlyLivingExpenses:N2} EGP");
+Console.WriteLine($"Existing monthly debt payments: {existingMonthlyDebt:N2} EGP");
+Console.WriteLine($"Disposable income before financing: {disposableIncomeBefore:N2} EGP");
+Console.WriteLine($"Current debt-to-income ratio: {currentDebtToIncomeRatio:F2}%");
+Console.WriteLine($"Total monthly debt after financing: {totalMonthlyDebtAfter:N2} EGP");
+Console.WriteLine($"Updated debt-to-income ratio: {updatedDebtToIncomeRatio:F2}%");
+Console.WriteLine($"Remaining monthly income: {remainingMonthlyIncome:N2} EGP");
 
 // ========== Financing Plans Comparison ==========
 
