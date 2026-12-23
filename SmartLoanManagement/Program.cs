@@ -276,6 +276,9 @@ if (remainingMonthlyIncome < 2000m)
 bool isApproved = brokenRules == 0;
 string decision = isApproved ? "APPROVED" : "REJECTED";
 
+DateTime firstPaymentDate = applicationDate.AddMonths(1);
+DateTime finalPaymentDate = applicationDate.AddMonths(durationInMonths);
+
 // ========== Customer Profile ==========
 
 Console.WriteLine("===== CUSTOMER PROFILE =====");
@@ -328,4 +331,34 @@ if (!isApproved)
 {
     Console.WriteLine("Rejection reasons:");
     Console.Write(rejectionReasons);
+}
+
+// ========== Repayment Schedule ==========
+
+if (isApproved)
+{
+    Console.WriteLine("===== MONTHLY REPAYMENT SCHEDULE (REDUCING BALANCE, EGP) =====");
+    Console.WriteLine($"{"No.",-4} {"Due Date",-11} {"Opening Balance",15} {"Payment",11} {"Interest",11} {"Principal",11} {"Closing Balance",15}");
+
+    decimal scheduleOpeningBalance = requestedAmount;
+    for (int month = 1; month <= durationInMonths; month++)
+    {
+        DateTime dueDate = applicationDate.AddMonths(month);
+        decimal scheduleInterest = decimal.Round(scheduleOpeningBalance * monthlyRate, 2, MidpointRounding.AwayFromZero);
+        decimal schedulePayment;
+        if (month == durationInMonths)
+        {
+            schedulePayment = scheduleOpeningBalance + scheduleInterest;
+        }
+        else
+        {
+            schedulePayment = reducingInstallment;
+        }
+        decimal schedulePrincipal = schedulePayment - scheduleInterest;
+        decimal scheduleClosingBalance = scheduleOpeningBalance - schedulePrincipal;
+
+        Console.WriteLine($"{month,-4} {dueDate,-11:dd/MM/yyyy} {scheduleOpeningBalance,15:N2} {schedulePayment,11:N2} {scheduleInterest,11:N2} {schedulePrincipal,11:N2} {scheduleClosingBalance,15:N2}");
+
+        scheduleOpeningBalance = scheduleClosingBalance;
+    }
 }
