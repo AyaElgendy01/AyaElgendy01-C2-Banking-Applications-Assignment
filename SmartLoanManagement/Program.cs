@@ -279,6 +279,11 @@ string decision = isApproved ? "APPROVED" : "REJECTED";
 DateTime firstPaymentDate = applicationDate.AddMonths(1);
 DateTime finalPaymentDate = applicationDate.AddMonths(durationInMonths);
 
+// ========== Final Financing Report ==========
+
+Console.WriteLine("===== SMART LOAN MANAGEMENT SYSTEM =====");
+Console.WriteLine("===== FINAL FINANCING REPORT =====");
+
 // ========== Customer Profile ==========
 
 Console.WriteLine("===== CUSTOMER PROFILE =====");
@@ -292,6 +297,13 @@ Console.WriteLine($"Date of birth: {dateOfBirth:dd/MM/yyyy}");
 Console.WriteLine($"Age: {ageInYears} years");
 Console.WriteLine($"Employment start date: {employmentStartDate:dd/MM/yyyy}");
 Console.WriteLine($"Employment duration: {employmentInMonths} months");
+
+// ========== Requested Financing ==========
+
+Console.WriteLine("===== REQUESTED FINANCING =====");
+Console.WriteLine($"Requested amount: {requestedAmount:N2} EGP");
+Console.WriteLine($"Duration: {durationInMonths} months");
+Console.WriteLine($"Annual interest rate: {annualInterestRate:F2}%");
 
 // ========== Financial Position ==========
 
@@ -337,6 +349,8 @@ if (!isApproved)
 
 if (isApproved)
 {
+    Console.WriteLine($"First payment date: {firstPaymentDate:dd/MM/yyyy}");
+    Console.WriteLine($"Final payment date: {finalPaymentDate:dd/MM/yyyy}");
     Console.WriteLine("===== MONTHLY REPAYMENT SCHEDULE (REDUCING BALANCE, EGP) =====");
     Console.WriteLine($"{"No.",-4} {"Due Date",-11} {"Opening Balance",15} {"Payment",11} {"Interest",11} {"Principal",11} {"Closing Balance",15}");
 
