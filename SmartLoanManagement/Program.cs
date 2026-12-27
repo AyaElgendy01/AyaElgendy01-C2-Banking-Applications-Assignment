@@ -2,44 +2,44 @@
 
 // ========== Customer Information ==========
 
+Console.Write("Application date (DD/MM/YYYY): ");
+string applicationText = (Console.ReadLine() ?? "").Trim();
+DateTime applicationDate = DateTime.ParseExact(applicationText, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+
 Console.Write("Full name: ");
-string rawName = Console.ReadLine();
+string rawName = Console.ReadLine() ?? "";
 
 Console.Write("National ID: ");
-string nationalId = Console.ReadLine().Trim();
+string nationalId = (Console.ReadLine() ?? "").Trim();
 
 Console.Write("Email: ");
-string email = Console.ReadLine().Trim().ToLower();
+string email = (Console.ReadLine() ?? "").Trim().ToLower();
 
 Console.Write("Date of birth (DD/MM/YYYY): ");
-string birthText = Console.ReadLine().Trim();
+string birthText = (Console.ReadLine() ?? "").Trim();
 DateTime dateOfBirth = DateTime.ParseExact(birthText, "dd/MM/yyyy", CultureInfo.InvariantCulture);
 
 Console.Write("Employment start date (DD/MM/YYYY): ");
-string employmentText = Console.ReadLine().Trim();
+string employmentText = (Console.ReadLine() ?? "").Trim();
 DateTime employmentStartDate = DateTime.ParseExact(employmentText, "dd/MM/yyyy", CultureInfo.InvariantCulture);
 
 Console.Write("Monthly net income: ");
-decimal monthlyNetIncome = decimal.Parse(Console.ReadLine().Trim());
+decimal monthlyNetIncome = decimal.Parse((Console.ReadLine() ?? "").Trim());
 
 Console.Write("Monthly living expenses: ");
-decimal monthlyLivingExpenses = decimal.Parse(Console.ReadLine().Trim());
+decimal monthlyLivingExpenses = decimal.Parse((Console.ReadLine() ?? "").Trim());
 
 Console.Write("Existing monthly debt payments: ");
-decimal existingMonthlyDebt = decimal.Parse(Console.ReadLine().Trim());
+decimal existingMonthlyDebt = decimal.Parse((Console.ReadLine() ?? "").Trim());
 
 Console.Write("Requested amount: ");
-decimal requestedAmount = decimal.Parse(Console.ReadLine().Trim());
+decimal requestedAmount = decimal.Parse((Console.ReadLine() ?? "").Trim());
 
 Console.Write("Duration in months: ");
-int durationInMonths = int.Parse(Console.ReadLine().Trim());
+int durationInMonths = int.Parse((Console.ReadLine() ?? "").Trim());
 
 Console.Write("Annual interest rate: ");
-decimal annualInterestRate = decimal.Parse(Console.ReadLine().Trim());
-
-Console.Write("Application date (DD/MM/YYYY): ");
-string applicationText = Console.ReadLine().Trim();
-DateTime applicationDate = DateTime.ParseExact(applicationText, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+decimal annualInterestRate = decimal.Parse((Console.ReadLine() ?? "").Trim());
 
 // ========== Clean name and email ==========
 
@@ -67,10 +67,6 @@ for (int i = 0; i < rawName.Length; i++)
     }
 }
 fullName = fullName.Trim();
-
-string emailProvider = email.Substring(email.IndexOf('@') + 1);
-string maskedNationalId = "**********" + nationalId.Substring(10);
-string customerReference = "LN-" + applicationDate.ToString("yyyyMMdd") + "-" + nationalId.Substring(10);
 
 int ageInYears = applicationDate.Year - dateOfBirth.Year;
 if (applicationDate.Month < dateOfBirth.Month || (applicationDate.Month == dateOfBirth.Month && applicationDate.Day < dateOfBirth.Day))
@@ -146,6 +142,12 @@ if (annualInterestRate < 0m)
     return;
 }
 
+// ========== Customer Reference ==========
+
+string emailProvider = email.Substring(email.IndexOf('@') + 1);
+string maskedNationalId = "**********" + nationalId.Substring(10);
+string customerReference = "LN-" + applicationDate.ToString("yyyyMMdd") + "-" + nationalId.Substring(10);
+
 // ========== Financing Plans ==========
 
 decimal monthlyRate = annualInterestRate / 100m / 12m;
@@ -161,10 +163,12 @@ if (monthlyRate == 0m)
 }
 else
 {
-    double rateDouble = (double)monthlyRate;
-    double factor = Math.Pow(1.0 + rateDouble, durationInMonths);
-    double installmentDouble = (double)requestedAmount * rateDouble * factor / (factor - 1.0);
-    reducingInstallment = decimal.Round((decimal)installmentDouble, 2, MidpointRounding.AwayFromZero);
+    decimal factor = 1m;
+    for (int i = 0; i < durationInMonths; i++)
+    {
+        factor *= (1m + monthlyRate);
+    }
+    reducingInstallment = decimal.Round(requestedAmount * monthlyRate * factor / (factor - 1m), 2, MidpointRounding.AwayFromZero);
 }
 
 decimal reducingTotalInterest = 0m;

@@ -7,7 +7,7 @@ bool isAuthenticated = false;
 while (attemptsLeft > 0)
 {
     Console.Write("Enter PIN: ");
-    string enteredPin = Console.ReadLine();
+    string enteredPin = Console.ReadLine() ?? "";
 
     if (enteredPin == correctPin)
     {
@@ -41,7 +41,7 @@ if (isAuthenticated)
         Console.WriteLine("3. Deposit Cash");
         Console.WriteLine("4. Exit");
         Console.Write("Choose: ");
-        string choice = Console.ReadLine();
+        string choice = Console.ReadLine() ?? "";
 
         if (choice == "1")
         {
@@ -52,7 +52,7 @@ if (isAuthenticated)
             // ========== Cash Withdrawal ==========
 
             Console.Write("Amount to withdraw: ");
-            string amountText = Console.ReadLine();
+            string amountText = Console.ReadLine() ?? "";
             decimal amount;
             bool isAmountValid = decimal.TryParse(amountText, out amount);
 
@@ -124,7 +124,7 @@ if (isAuthenticated)
             // ========== Cash Deposit ==========
 
             Console.Write("How many banknotes? ");
-            string countText = Console.ReadLine();
+            string countText = Console.ReadLine() ?? "";
             int banknoteCount;
             bool isCountValid = int.TryParse(countText, out banknoteCount);
 
@@ -140,7 +140,7 @@ if (isAuthenticated)
                 while (banknoteNumber <= banknoteCount)
                 {
                     Console.Write($"Banknote {banknoteNumber}: ");
-                    string banknoteText = Console.ReadLine();
+                    string banknoteText = Console.ReadLine() ?? "";
                     decimal banknote;
                     bool isBanknoteValid = decimal.TryParse(banknoteText, out banknote);
 
